@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEA - 학생·학부모 인터뷰 날짜 관리</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Pretendard', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-[#0B111E] text-slate-800 dark:text-slate-200 min-h-screen transition-colors duration-200">
+    <!-- 상단 바 -->
+    <header class="bg-white dark:bg-[#131B2E] border-b border-slate-200 dark:border-slate-800 sticky top-0 z-20 px-4 sm:px-6 h-14 flex items-center justify-between shadow-xs">
+        <div class="flex items-center space-x-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-[#C05621] text-white text-xs font-extrabold tracking-tight">학부모상담팀</span>
+            <h1 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">학생·학부모 인터뷰 날짜 관리</h1>
+            <span class="hidden sm:inline text-xs text-slate-400 font-medium">| 유진 매니저</span>
+        </div>
+
+        <button onclick="toggleLocalTheme()" title="테마 전환" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs border border-slate-200 dark:border-slate-700 transition">
+            <span id="theme-icon">☀️</span>
+        </button>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+        <!-- 요약 카드 -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4">
+            <div class="bg-white dark:bg-[#161F33] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
+                <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">오늘 예정 인터뷰</p>
+                <p id="stat-today" class="text-xl sm:text-2xl font-extrabold text-orange-500 mt-1">0건</p>
+            </div>
+            <div class="bg-white dark:bg-[#161F33] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
+                <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">다가오는 예약</p>
+                <p id="stat-upcoming" class="text-xl sm:text-2xl font-extrabold text-indigo-500 mt-1">0건</p>
+            </div>
+            <div class="bg-white dark:bg-[#161F33] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-xs">
+                <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">상담 완료</p>
+                <p id="stat-completed" class="text-xl sm:text-2xl font-extrabold text-emerald-500 mt-1">0건</p>
+            </div>
+        </div>
+
+        <!-- 새 인터뷰 일정 등록 폼 -->
+        <div class="bg-white dark:bg-[#161F33] border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-xs space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-sm font-extrabold text-slate-900 dark:text-white">+ 학생 · 학부모 인터뷰 일정 예약</h2>
+                <span class="text-[11px] text-slate-400">신규 레벨테스트 상담 / 정기 학부모 면담</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">학생 이름 *</label>
+                    <input type="text" id="iv-student" placeholder="예: 박지우 (중1)" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2.5 rounded-xl font-medium">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">인터뷰 대상</label>
+                    <select id="iv-target" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2.5 rounded-xl font-semibold">
+                        <option value="학부모 + 학생 동반">학부모 + 학생 동반</option>
+                        <option value="학부모 단독 상담">학부모 단독 상담</option>
+                        <option value="학생 개별 면담">학생 개별 면담</option>
+                        <option value="전화/비대면 상담">전화/비대면 상담</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">인터뷰 날짜 *</label>
+                    <input type="date" id="iv-date" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2.5 rounded-xl font-medium">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 dark:text-slate-400 mb-1">인터뷰 시간 *</label>
+                    <input type="time" id="iv-time" value="15:00" class="w-full bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2.5 rounded-xl font-medium">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+                <input type="text" id="iv-phone" placeholder="학부모 연락처 (예: 010-1234-5678)" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2.5 rounded-xl font-medium">
+                <select id="iv-purpose" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2.5 rounded-xl font-semibold">
+                    <option value="신규 입학 / 레벨테스트 상담">신규 입학 / 레벨테스트 상담</option>
+                    <option value="정기 학습·성적 피드백">정기 학습·성적 피드백</option>
+                    <option value="내신 대비 전략 상담">내신 대비 전략 상담</option>
+                    <option value="반 변경 / 진도 조율">반 변경 / 진도 조율</option>
+                </select>
+                <input type="text" id="iv-memo" placeholder="사전 메모 및 특이사항" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 px-3 py-2.5 rounded-xl font-medium">
+                <button onclick="addInterview()" class="bg-[#C05621] hover:bg-[#a8491b] text-white font-extrabold py-2.5 px-4 rounded-xl transition shadow-xs">
+                    인터뷰 날짜 등록
+                </button>
+            </div>
+        </div>
+
+        <!-- 필터 및 검색 -->
+        <div class="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3">
+            <div class="flex space-x-2 text-xs">
+                <button onclick="setFilter('UPCOMING')" id="filter-upcoming" class="px-3.5 py-1.5 rounded-xl font-bold bg-indigo-600 text-white">예정된 인터뷰</button>
+                <button onclick="setFilter('ALL')" id="filter-all" class="px-3.5 py-1.5 rounded-xl font-bold bg-white dark:bg-[#161F33] border border-slate-200 dark:border-slate-800">전체 보기</button>
+                <button onclick="setFilter('DONE')" id="filter-done" class="px-3.5 py-1.5 rounded-xl font-bold bg-white dark:bg-[#161F33] border border-slate-200 dark:border-slate-800">완료 내역</button>
+            </div>
+            <input type="text" id="iv-search" oninput="renderInterviews()" placeholder="🔍 학생명, 상담 목적, 연락처 검색..." class="bg-white dark:bg-[#161F33] border border-slate-200 dark:border-slate-800 px-3.5 py-2 rounded-xl text-xs w-full sm:w-64">
+        </div>
+
+        <!-- 인터뷰 일정 카드 목록 -->
+        <div id="interview-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </main>
+
+    <!-- 토스트 -->
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900 dark:bg-slate-800 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-xl border border-slate-700">
+        <span id="toast-text"></span>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'sea_interviews_v1';
+        let interviews = [];
+        let currentFilter = 'UPCOMING';
+
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-text').innerText = msg;
+            el.classList.remove('hidden');
+            setTimeout(() => el.classList.add('hidden'), 2400);
+        }
+
+        function applyThemeFromContext() {
+            const params = new URLSearchParams(window.location.search);
+            const urlTheme = params.get('theme');
+            const savedTheme = localStorage.getItem('theme');
+            const isDark = urlTheme ? urlTheme === 'dark' : savedTheme !== 'light';
+            document.documentElement.classList.toggle('dark', isDark);
+            document.getElementById('theme-icon').innerText = isDark ? '☀️' : '🌙';
+        }
+
+        function toggleLocalTheme() {
+            const isDark = !document.documentElement.classList.contains('dark');
+            document.documentElement.classList.toggle('dark', isDark);
+            localStorage.setItem('theme', isDark ? 'dark' : 'light');
+            document.getElementById('theme-icon').innerText = isDark ? '☀️' : '🌙';
+        }
+
+        window.addEventListener('message', (event) => {
+            if (event.data && event.data.type === 'SEA_THEME_SYNC') {
+                const isDark = Boolean(event.data.isDark);
+                document.documentElement.classList.toggle('dark', isDark);
+                document.getElementById('theme-icon').innerText = isDark ? '☀️' : '🌙';
+            }
+        });
+
+        function getTodayStr() {
+            const d = new Date();
+            return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        }
+
+        function getDDayLabel(dateStr) {
+            const today = new Date(getTodayStr() + 'T00:00:00');
+            const target = new Date(dateStr + 'T00:00:00');
+            const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+            if (diffDays === 0) return { text: '오늘 (D-Day)', cls: 'bg-orange-500 text-white' };
+            if (diffDays > 0) return { text: `D-${diffDays}`, cls: 'bg-indigo-500/15 text-indigo-500' };
+            return { text: `D+${Math.abs(diffDays)} 경과`, cls: 'bg-slate-500/15 text-slate-400' };
+        }
+
+        function addInterview() {
+            const student = document.getElementById('iv-student').value.trim();
+            const target = document.getElementById('iv-target').value;
+            const date = document.getElementById('iv-date').value;
+            const time = document.getElementById('iv-time').value;
+            const phone = document.getElementById('iv-phone').value.trim();
+            const purpose = document.getElementById('iv-purpose').value;
+            const memo = document.getElementById('iv-memo').value.trim();
+
+            if (!student || !date || !time) {
+                showToast('학생 이름, 인터뷰 날짜, 시간을 모두 입력해주세요.');
+                return;
+            }
+
+            interviews.push({
+                id: 'iv_' + Date.now(),
+                student,
+                target,
+                date,
+                time,
+                phone: phone || '연락처 미입력',
+                purpose,
+                memo: memo || '특이사항 없음',
+                done: false
+            });
+
+            interviews.sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`));
+
+            document.getElementById('iv-student').value = '';
+            document.getElementById('iv-phone').value = '';
+            document.getElementById('iv-memo').value = '';
+            saveInterviews();
+            showToast(`${student} 학생·학부모 인터뷰가 예약되었습니다.`);
+        }
+
+        function toggleInterviewDone(id) {
+            const item = interviews.find(i => i.id === id);
+            if (item) {
+                item.done = !item.done;
+                saveInterviews();
+                showToast(item.done ? '인터뷰 완료로 변경되었습니다.' : '예정 상태로 되돌렸습니다.');
+            }
+        }
+
+        function deleteInterview(id) {
+            interviews = interviews.filter(i => i.id !== id);
+            saveInterviews();
+            showToast('인터뷰 일정이 삭제되었습니다.');
+        }
+
+        function setFilter(f) {
+            currentFilter = f;
+            ['upcoming', 'all', 'done'].forEach(k => {
+                const btn = document.getElementById(`filter-${k}`);
+                const active = k.toUpperCase() === f;
+                btn.className = active
+                    ? 'px-3.5 py-1.5 rounded-xl font-bold bg-indigo-600 text-white'
+                    : 'px-3.5 py-1.5 rounded-xl font-bold bg-white dark:bg-[#161F33] border border-slate-200 dark:border-slate-800';
+            });
+            renderInterviews();
+        }
+
+        function updateStats() {
+            const today = getTodayStr();
+            const todayCount = interviews.filter(i => !i.done && i.date === today).length;
+            const upcomingCount = interviews.filter(i => !i.done).length;
+            const doneCount = interviews.filter(i => i.done).length;
+
+            document.getElementById('stat-today').innerText = `${todayCount}건`;
+            document.getElementById('stat-upcoming').innerText = `${upcomingCount}건`;
+            document.getElementById('stat-completed').innerText = `${doneCount}건`;
+        }
+
+        function renderInterviews() {
+            const container = document.getElementById('interview-list');
+            const keyword = (document.getElementById('iv-search').value || '').trim().toLowerCase();
+
+            const list = interviews.filter(item => {
+                if (currentFilter === 'UPCOMING' && item.done) return false;
+                if (currentFilter === 'DONE' && !item.done) return false;
+                if (keyword) {
+                    const hay = `${item.student} ${item.target} ${item.purpose} ${item.phone} ${item.memo}`.toLowerCase();
+                    if (!hay.includes(keyword)) return false;
+                }
+                return true;
+            });
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full text-center py-10 text-xs text-slate-400 bg-white dark:bg-[#161F33] rounded-2xl border border-slate-200 dark:border-slate-800">해당 조건의 인터뷰 일정이 없습니다.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map(item => {
+                const dday = getDDayLabel(item.date);
+                return `
+                    <div class="bg-white dark:bg-[#161F33] border ${item.done ? 'border-emerald-500/30 opacity-80' : 'border-slate-200 dark:border-slate-800'} rounded-2xl p-4 shadow-xs flex flex-col justify-between space-y-3">
+                        <div class="flex justify-between items-start gap-2">
+                            <div>
+                                <div class="flex items-center space-x-2">
+                                    <span class="text-sm font-extrabold text-slate-900 dark:text-white">${item.student}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-orange-500/10 text-orange-500 text-[11px] font-bold">${item.target}</span>
+                                </div>
+                                <p class="text-xs font-bold text-indigo-600 dark:text-indigo-400 mt-1">📅 ${item.date} · ⏰ ${item.time}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold shrink-0 ${item.done ? 'bg-emerald-500/15 text-emerald-500' : dday.cls}">
+                                ${item.done ? '상담 완료' : dday.text}
+                            </span>
+                        </div>
+
+                        <div class="bg-slate-50 dark:bg-slate-900/70 rounded-xl p-3 text-xs space-y-1">
+                            <div class="font-bold text-slate-800 dark:text-slate-200">목적: ${item.purpose}</div>
+                            <div class="text-slate-500 dark:text-slate-400">연락처: ${item.phone}</div>
+                            <div class="text-slate-500 dark:text-slate-400">메모: ${item.memo}</div>
+                        </div>
+
+                        <div class="pt-1 flex items-center justify-end space-x-2 text-xs">
+                            <button onclick="toggleInterviewDone('${item.id}')" class="px-3 py-1.5 rounded-lg font-bold ${item.done ? 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300' : 'bg-emerald-600 hover:bg-emerald-500 text-white'} transition">
+                                ${item.done ? '예정으로 변경' : '✓ 상담 완료'}
+                            </button>
+                            <button onclick="deleteInterview('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-rose-500 hover:bg-rose-500/10 font-bold">삭제</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function saveInterviews() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(interviews));
+            renderInterviews();
+            updateStats();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applyThemeFromContext();
+            document.getElementById('iv-date').value = getTodayStr();
+
+            const saved = localStorage.getItem(STORAGE_KEY);
+            interviews = saved ? JSON.parse(saved) : [
+                {
+                    id: 'iv_init_1',
+                    student: '박지우 (중1)',
+                    target: '학부모 + 학생 동반',
+                    date: getTodayStr(),
+                    time: '16:30',
+                    phone: '010-2345-6789',
+                    purpose: '신규 입학 / 레벨테스트 상담',
+                    memo: '문법 기초 및 내신 대비 반 배정 희망',
+                    done: false
+                }
+            ];
+
+            renderInterviews();
+            updateStats();
+        });
+    </script>
+</body>
+</html>
